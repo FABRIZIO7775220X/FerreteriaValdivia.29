@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using FerreteriaValdivia.Data;
 using FerreteriaValdivia.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,9 +13,9 @@ namespace FerreteriaValdivia.Controllers
 {
     public class EstadisticaController : Controller
     {
-        private readonly DbContext _context;
+        private readonly AplicationDbContext _context;
 
-        public EstadisticaController(DbContext context)
+        public EstadisticaController(AplicationDbContext context)
         {
             _context = context;
         }
@@ -58,6 +59,9 @@ namespace FerreteriaValdivia.Controllers
             double valorYInferior,
             decimal umbralMontoC)
         {
+            kPoisson = Math.Clamp(kPoisson, 0, 50);
+            kMinPoisson = Math.Clamp(kMinPoisson, 0, 50);
+
             var vm = new EstadisticaViewModel
             {
                 KPoisson = kPoisson,
@@ -337,6 +341,7 @@ namespace FerreteriaValdivia.Controllers
 
         private static double NormalPdf(double x, double mu, double sigma)
         {
+            if (sigma <= 0) return 0;
             double expPart = Math.Exp(-0.5 * Math.Pow((x - mu) / sigma, 2));
             return (1.0 / (sigma * Math.Sqrt(2.0 * Math.PI))) * expPart;
         }

@@ -23,7 +23,7 @@
 }
 
 <div class="container py-4">
-    <h2 class="mb-1">Análisis Estadístico-Probabilístico (Datos Reales de la BD)</h2>
+    <h2 class="mb-1">Análisis Estadístico-Probabilístico</h2>
     <p class="text-muted mb-4">
         Registros reales: <strong>@Model.TotalDetalles</strong> detalles de venta |
         <strong>@Model.TotalVentas</strong> ventas |
@@ -63,7 +63,7 @@
     <div class="card mb-4">
         <div class="card-header"><strong>1. Distribuciones de Frecuencia y Gráficas Reales</strong></div>
         <div class="card-body">
-            <p class="small text-muted">Ecuaciones: $h_i = \frac{f_i}{n}$, $\%\,_i = h_i \times 100$, $F_i = \sum f_j$</p>
+            <p class="small text-muted">Ecuaciones: \(h_i = \frac{f_i}{n}\), \(\%_i = h_i \times 100\), \(F_i = \sum f_j\)</p>
             <div class="row g-4 mb-3">
                 <div class="col-md-6">
                     <h6>Categorías de Productos</h6>
@@ -122,20 +122,20 @@
         <div class="card-header"><strong>2. Estadística Descriptiva, Dispersión y Posición (Montos Reales en Bs.)</strong></div>
         <div class="card-body">
             <p class="small text-muted">
-                Ecuaciones: $\bar{x} = \frac{\sum x_i}{n}$, $s^2 = \frac{\sum (x_i - \bar{x})^2}{n-1}$, $s = \sqrt{s^2}$, $RIC = Q_3 - Q_1$, $CV = \frac{s}{\bar{x}} \times 100\%$
+                Ecuaciones: \(\bar{x} = \frac{\sum x_i}{n}\), \(s^2 = \frac{\sum (x_i - \bar{x})^2}{n-1}\), \(s = \sqrt{s^2}\), \(RIC = Q_3 - Q_1\), \(CV = \frac{s}{\bar{x}} \times 100\%\)
             </p>
             <div class="row g-3 mb-3">
                 <div class="col-md-3"><strong>Recaudación Total:</strong> @Model.RecaudacionTotal.ToString("N2") Bs.</div>
-                <div class="col-md-3"><strong>Media ($\bar{x}$):</strong> @Model.Media.ToString("N2") Bs.</div>
-                <div class="col-md-3"><strong>Mediana ($Q_2$):</strong> @Model.Mediana.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Media (\(\bar{x}\)):</strong> @Model.Media.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Mediana (\(Q_2\)):</strong> @Model.Mediana.ToString("N2") Bs.</div>
                 <div class="col-md-3"><strong>Moda:</strong> @Model.Moda.ToString("N2") Bs.</div>
                 <div class="col-md-3"><strong>Mínimo / Máximo:</strong> @Model.Minimo.ToString("N2") / @Model.Maximo.ToString("N2") Bs.</div>
                 <div class="col-md-3"><strong>Rango:</strong> @Model.Rango.ToString("N2") Bs.</div>
-                <div class="col-md-3"><strong>$Q_1$ / $Q_3$:</strong> @Model.Q1.ToString("N2") / @Model.Q3.ToString("N2") Bs.</div>
-                <div class="col-md-3"><strong>RIC ($Q_3 - Q_1$):</strong> @Model.Ric.ToString("N2") Bs.</div>
-                <div class="col-md-4"><strong>Varianza Muestral ($s^2$):</strong> @Model.VarianzaMuestral.ToString("N2")</div>
-                <div class="col-md-4"><strong>Desviación Estándar ($s$):</strong> @Model.DesviacionEstandar.ToString("N2") Bs.</div>
-                <div class="col-md-4"><strong>Coef. Variación ($CV$):</strong> @Model.CoeficienteVariacion.ToString("N2")%</div>
+                <div class="col-md-3"><strong>\(Q_1\) / \(Q_3\):</strong> @Model.Q1.ToString("N2") / @Model.Q3.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>RIC (\(Q_3 - Q_1\)):</strong> @Model.Ric.ToString("N2") Bs.</div>
+                <div class="col-md-4"><strong>Varianza Muestral (\(s^2\)):</strong> @Model.VarianzaMuestral.ToString("N2")</div>
+                <div class="col-md-4"><strong>Desviación Estándar (\(s\)):</strong> @Model.DesviacionEstandar.ToString("N2") Bs.</div>
+                <div class="col-md-4"><strong>Coef. Variación (\(CV\)):</strong> @Model.CoeficienteVariacion.ToString("N2")%</div>
             </div>
             <canvas id="graficaCuartiles" height="110"></canvas>
         </div>
@@ -146,7 +146,7 @@
         <div class="card-header"><strong>3. Probabilidad Condicional y Unión de Eventos</strong></div>
         <div class="card-body">
             <p class="small text-muted">
-                Ecuaciones: $P(C \mid A) = \frac{P(C \cap A)}{P(A)}$, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$
+                Ecuaciones: \(P(C \mid A) = \frac{P(C \cap A)}{P(A)}\), \(P(A \cup B) = P(A) + P(B) - P(A \cap B)\)
             </p>
             <div class="row g-3">
                 <div class="col-md-4"><strong>Evento A (@Model.CategoriaEventoA):</strong> P(A) = @Model.ProbA</div>
@@ -165,10 +165,10 @@
             <div class="card h-100">
                 <div class="card-header"><strong>4. Distribución de Poisson (Demanda por Hora Real)</strong></div>
                 <div class="card-body">
-                    <p class="small text-muted">Ecuación: $P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}$</p>
-                    <p><strong>$\lambda$ estimada (ventas/hora):</strong> @Model.LambdaPoisson</p>
-                    <p><strong>$P(X = @Model.KPoisson)$:</strong> @Model.ProbPoissonExactaK (@((Model.ProbPoissonExactaK * 100).ToString("N2"))%)</p>
-                    <p><strong>$P(X \ge @Model.KMinPoisson)$:</strong> @Model.ProbPoissonMayorIgualKMin (@((Model.ProbPoissonMayorIgualKMin * 100).ToString("N2"))%)</p>
+                    <p class="small text-muted">Ecuación: \(P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}\)</p>
+                    <p><strong>\(\lambda\) estimada (ventas/hora):</strong> @Model.LambdaPoisson</p>
+                    <p><strong>\(P(X = @Model.KPoisson)\):</strong> @Model.ProbPoissonExactaK (@((Model.ProbPoissonExactaK * 100).ToString("N2"))%)</p>
+                    <p><strong>\(P(X \ge @Model.KMinPoisson)\):</strong> @Model.ProbPoissonMayorIgualKMin (@((Model.ProbPoissonMayorIgualKMin * 100).ToString("N2"))%)</p>
                     <canvas id="graficaPoisson" height="180"></canvas>
                 </div>
             </div>
@@ -177,12 +177,12 @@
             <div class="card h-100">
                 <div class="card-header"><strong>5. Distribución Normal (Recaudación Diaria Real)</strong></div>
                 <div class="card-body">
-                    <p class="small text-muted">Ecuación: $Z = \frac{Y - \mu}{\sigma}$, $P_{90} \approx \mu + 1,28\,\sigma$</p>
+                    <p class="small text-muted">Ecuación: \(Z = \frac{Y - \mu}{\sigma}\), \(P_{90} \approx \mu + 1,28\,\sigma\)</p>
                     <p><strong>Días registrados:</strong> @Model.DiasConRecaudacion</p>
-                    <p><strong>$\mu$ / $\sigma$ reales:</strong> @Model.MuNormal.ToString("N2") Bs. / @Model.SigmaNormal.ToString("N2") Bs.</p>
-                    <p><strong>$P(Y &gt; @Model.ValorYSuperior)$:</strong> @Model.ProbNormalMayorYSup% (Z = @Model.ZSuperior)</p>
-                    <p><strong>$P(Y &lt; @Model.ValorYInferior)$:</strong> @Model.ProbNormalMenorYInf% (Z = @Model.ZInferior)</p>
-                    <p><strong>Percentil 90 ($P_{90}$):</strong> @Model.Percentil90Normal.ToString("N2") Bs.</p>
+                    <p><strong>\(\mu\) / \(\sigma\) reales:</strong> @Model.MuNormal.ToString("N2") Bs. / @Model.SigmaNormal.ToString("N2") Bs.</p>
+                    <p><strong>\(P(Y &gt; @Model.ValorYSuperior)\):</strong> @Model.ProbNormalMayorYSup% (Z = @Model.ZSuperior)</p>
+                    <p><strong>\(P(Y &lt; @Model.ValorYInferior)\):</strong> @Model.ProbNormalMenorYInf% (Z = @Model.ZInferior)</p>
+                    <p><strong>Percentil 90 (\(P_{90}\)):</strong> @Model.Percentil90Normal.ToString("N2") Bs.</p>
                     <canvas id="graficaNormal" height="180"></canvas>
                 </div>
             </div>
@@ -190,6 +190,15 @@
     </div>
 </div>
 
+<script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['\\(', '\\)']],
+            displayMath: [['\\[', '\\]']]
+        }
+    };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const catLabels = @Html.Raw(JsonSerializer.Serialize(catLabels));
@@ -238,10 +247,10 @@
     });
 
     new Chart(document.getElementById('graficaCuartiles'), {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: boxLabels,
-            datasets: [{ label: 'Monto (Bs.)', data: boxValores, tension: 0.2 }]
+            datasets: [{ label: 'Monto (Bs.)', data: boxValores }]
         },
         options: { responsive: true }
     });
