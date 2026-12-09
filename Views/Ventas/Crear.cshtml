@@ -9,15 +9,16 @@
         ?? (Model != null && Model.id_Empleado > 0 ? CodigosFerreteria.Empleado(Model.id_Empleado, Model.Empleado?.Cargo ?? "") : "");
     string codigoCajaInicial = ViewBag.CodigoCajaInicial as string
         ?? (Model != null && Model.id_Caja > 0 ? CodigosFerreteria.Caja(Model.id_Caja) : "");
+    var productos = ViewBag.Productos as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
 }
 
 <div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-7">
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4">
                     <h2 class="fw-bold mb-3">Nueva Venta</h2>
-                    <p class="text-muted mb-4">Complete los datos generales para procesar la venta.</p>
+                    <p class="text-muted mb-4">Complete los datos generales y los productos para procesar la venta.</p>
 
                     <form asp-action="Crear" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
@@ -64,6 +65,59 @@
                             <span asp-validation-for="id_Caja" class="text-danger"></span>
                         </div>
 
+                        <hr class="my-4" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Productos de la Venta</label>
+                            <div class="row g-2 align-items-end mb-3">
+                                <div class="col-md-7">
+                                    <label for="selectorProducto" class="form-label small text-muted">Producto</label>
+                                    <select id="selectorProducto" class="form-select rounded-3">
+                                        <option value="">-- Seleccione un producto --</option>
+                                        @foreach (var prod in productos)
+                                        {
+                                            <option value="@prod.CodigoProducto"
+                                                    data-nombre="@prod.Nombre"
+                                                    data-precio="@prod.PrecioVenta"
+                                                    data-stock="@prod.StockActual">
+                                                @prod.Nombre (Stock: @prod.StockActual) - @prod.PrecioVenta Bs.
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="cantidadProducto" class="form-label small text-muted">Cantidad</label>
+                                    <input type="number" id="cantidadProducto" class="form-control rounded-3" min="1" value="1" />
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" id="btnAgregarProducto" class="btn btn-outline-dark rounded-3 w-100">Agregar</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle" id="tablaProductosVenta">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th style="width: 95px;">Cantidad</th>
+                                            <th style="width: 115px;">Precio</th>
+                                            <th style="width: 115px;">Subtotal</th>
+                                            <th style="width: 60px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="3" class="text-end">Total:</th>
+                                            <th colspan="2" id="totalVentaTexto">0.00 Bs.</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div id="camposOcultosProductos"></div>
+                        </div>
+
                         <div class="d-flex justify-content-between mt-4">
                             <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
                             <button type="submit" class="btn btn-dark rounded-pill px-4 shadow-sm">Guardar Venta</button>
@@ -74,3 +128,82 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        const itemsVenta = [];
+        const selector = document.getElementById("selectorProducto");
+        const inputCantidad = document.getElementById("cantidadProducto");
+        const btnAgregar = document.getElementById("btnAgregarProducto");
+        const tbody = document.querySelector("#tablaProductosVenta tbody");
+        const totalTexto = document.getElementById("totalVentaTexto");
+        const camposOcultos = document.getElementById("camposOcultosProductos");
+
+        function renderizarLista() {
+            tbody.innerHTML = "";
+            camposOcultos.innerHTML = "";
+            let total = 0;
+
+            itemsVenta.forEach((item, idx) => {
+                const subtotal = item.cantidad * item.precio;
+                total += subtotal;
+
+                const fila = document.createElement("tr");
+                fila.innerHTML = `
+                    <td>${item.nombre}</td>
+                    <td>${item.cantidad}</td>
+                    <td>${item.precio.toFixed(2)} Bs.</td>
+                    <td>${subtotal.toFixed(2)} Bs.</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="quitarProductoVenta(${idx})">×</button>
+                    </td>
+                `;
+                tbody.appendChild(fila);
+
+                camposOcultos.innerHTML += `
+                    <input type="hidden" name="productosCodigos[${idx}]" value="${item.id}" />
+                    <input type="hidden" name="cantidades[${idx}]" value="${item.cantidad}" />
+                `;
+            });
+
+            totalTexto.textContent = total.toFixed(2) + " Bs.";
+        }
+
+        window.quitarProductoVenta = function (index) {
+            itemsVenta.splice(index, 1);
+            renderizarLista();
+        };
+
+        btnAgregar.addEventListener("click", function () {
+            const opcion = selector.options[selector.selectedIndex];
+            const id = (opcion.value || "").trim();
+            const cantidad = parseInt(inputCantidad.value, 10);
+
+            if (!id || isNaN(cantidad) || cantidad < 1) {
+                return;
+            }
+
+            const nombre = opcion.getAttribute("data-nombre") || opcion.text;
+            const precio = parseFloat((opcion.getAttribute("data-precio") || "0").replace(",", "."));
+            const stock = parseInt(opcion.getAttribute("data-stock") || "0", 10);
+
+            const existente = itemsVenta.find(x => x.id === id);
+            const cantidadAcumulada = (existente ? existente.cantidad : 0) + cantidad;
+
+            if (stock > 0 && cantidadAcumulada > stock) {
+                alert("La cantidad supera el stock disponible (" + stock + ").");
+                return;
+            }
+
+            if (existente) {
+                existente.cantidad = cantidadAcumulada;
+            } else {
+                itemsVenta.push({ id, nombre, cantidad, precio });
+            }
+
+            renderizarLista();
+            selector.selectedIndex = 0;
+            inputCantidad.value = 1;
+        });
+    })();
+</script>

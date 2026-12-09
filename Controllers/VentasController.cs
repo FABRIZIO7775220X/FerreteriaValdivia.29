@@ -26,15 +26,16 @@ namespace FerreteriaValdivia.Controllers
         }
 
         // GET: Ventas/Crear
-        public IActionResult Crear()
+        public async Task<IActionResult> Crear()
         {
+            await CargarProductosViewBag();
             return View();
         }
 
         // POST: Ventas/Crear
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear(Venta venta)
+        public async Task<IActionResult> Crear(Venta venta, string[]? productosCodigos, int[]? cantidades)
         {
             // Fecha ya es DateTime y guarda fecha y hora juntas
             if (venta.Fecha == default)
@@ -42,13 +43,60 @@ namespace FerreteriaValdivia.Controllers
                 venta.Fecha = DateTime.Now;
             }
 
+            if (productosCodigos == null || cantidades == null || productosCodigos.Length == 0)
+            {
+                ModelState.AddModelError("", "Debe agregar al menos un producto a la venta.");
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(venta);
                 await _context.SaveChangesAsync();
+
+                if (productosCodigos != null && cantidades != null)
+                {
+                    int totalItems = Math.Min(productosCodigos.Length, cantidades.Length);
+                    for (int i = 0; i < totalItems; i++)
+                    {
+                        string? codigoProd = productosCodigos[i];
+                        int cant = cantidades[i];
+                        if (string.IsNullOrWhiteSpace(codigoProd) || cant <= 0) continue;
+
+                        var producto = await _context.Productos.FindAsync(codigoProd);
+                        if (producto == null) continue;
+
+                        var detalle = new DetalleVenta
+                        {
+                            id_Venta = venta.id_Venta,
+                            id_Producto = producto.CodigoProducto,
+                            Cantidad = cant,
+                            PrecioUnitario = producto.PrecioVenta
+                        };
+                        _context.DetalleVentas.Add(detalle);
+                    }
+
+                    await _context.SaveChangesAsync();
+                }
+
                 return RedirectToAction(nameof(Index));
             }
+
+            await CargarProductosViewBag();
             return View(venta);
+        }
+
+        private async Task CargarProductosViewBag()
+        {
+            ViewBag.Productos = await _context.Productos
+                .Where(p => p.StockActual > 0)
+                .Select(p => new
+                {
+                    p.CodigoProducto,
+                    p.Nombre,
+                    p.PrecioVenta,
+                    p.StockActual
+                })
+                .ToListAsync();
         }
 
         // GET: Ventas/Editar/5
